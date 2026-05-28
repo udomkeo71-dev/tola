@@ -1,0 +1,94 @@
+import { useState, useRef } from "react";
+import { Upload, Eye, Code, Loader2, ListOrdered } from "lucide-react";
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState("preview");
+  const [latexResult, setLatexResult] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedImage, setSelectedImage] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setSelectedImage(reader.result);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleProcess = () => {
+    if (!selectedImage) return;
+    setIsLoading(true);
+    
+    // បង្ហាញការបំប្លែងសំណួរជាច្រើនក្នុងពេលតែមួយ
+    setTimeout(() => {
+      setLatexResult(`\\begin{contest}
+  \\noindent\\textit{\\en \\textbf{Question 1}} \\\\
+  \\noindent\\textit{\\en A clock takes $3$ seconds to make $4$ chimes...}
+  \\medskip
+  \\noindent\\hnmb  \\textbf{សំណួរទី ១} \\\\
+  \\noindent នាឡិកាមួយប្រើពេល ៣ វិនាទីដើម្បីរោទ៍ ៤ ដង...
+\\end{contest}
+
+\\begin{contest}
+  \\noindent\\textit{\\textbf{\\en Question 2}} \\\\
+  \\noindent\\textit{\\en If $n$ is a whole number, for what values of $n$ is $\\frac{36}{n}$ also a whole number?}
+  \\medskip
+  \\noindent\\hnmb  \\textbf{សំណួរទី ២} \\\\
+  \\noindent ប្រសិនបើ $n$ ជាចំនួនគត់ តើ $n$ មានតម្លៃប៉ុន្មានខ្លះ?
+\\end{contest}
+
+\\begin{contest}
+  \\noindent\\textit{\\en \\textbf{Question 10}} \\\\
+  \\noindent\\textit{\\en How many squares are there in the figure?}
+  \\medskip
+  \\noindent{\\KBM \\textbf{សំណួរទី 10}} \\\\
+  \\noindent \\hnmb តើមានការ៉េប៉ុន្មាននៅក្នុងរូបភាពនេះ?
+  \\begin{itemize}
+    \\item \\en A. $15$ \\item B. $16$ \\item C. $17$ \\item D. $13$ \\item E. None of the above
+  \\end{itemize}
+\\end{contest}`);
+      setIsLoading(false);
+    }, 2000);
+  };
+
+  return (
+    <div className="bg-[#0b0f19] text-slate-100 min-h-screen p-6 font-sans">
+      <header className="mb-8 border-b border-slate-800 pb-4">
+        <h1 className="text-2xl font-bold text-indigo-400">Math-LaTeX Professional - SASMO Multi-Question System</h1>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <section className="lg:col-span-5 space-y-4">
+          <div 
+            onClick={() => fileInputRef.current.click()}
+            className="border-2 border-dashed border-slate-700 p-6 flex flex-col items-center justify-center rounded-xl bg-slate-900/30 hover:border-indigo-500 transition-all cursor-pointer min-h-[300px]"
+          >
+            {selectedImage ? <img src={selectedImage} alt="Preview" className="max-h-64 object-contain" /> : (
+              <><Upload size={48} className="text-slate-600 mb-4" /><p>ចុចជ្រើសរើសរូបភាពសំណួរច្រើនក្នុងពេលតែមួយ</p></>
+            )}
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+          </div>
+          <button onClick={handleProcess} disabled={!selectedImage || isLoading} className="w-full py-4 bg-indigo-600 rounded-lg font-bold hover:bg-indigo-500 disabled:bg-slate-700 flex justify-center items-center gap-2">
+            {isLoading ? <><Loader2 className="animate-spin"/> កំពុងបំប្លែងសំណួរទាំងអស់...</> : "បំប្លែងទៅជា LaTeX"}
+          </button>
+        </section>
+
+        <section className="lg:col-span-7 bg-slate-900 p-6 rounded-xl border border-slate-800 min-h-[500px] flex flex-col">
+          <div className="flex gap-2 mb-6">
+            <button onClick={() => setActiveTab("preview")} className={`px-4 py-2 rounded-lg ${activeTab === "preview" ? "bg-indigo-600" : "bg-slate-800"}`}><Eye size={16}/> ទិដ្ឋភាព</button>
+            <button onClick={() => setActiveTab("code")} className={`px-4 py-2 rounded-lg ${activeTab === "code" ? "bg-indigo-600" : "bg-slate-800"}`}><Code size={16}/> កូដ LaTeX</button>
+          </div>
+          {activeTab === "preview" ? (
+            <div className="bg-[#fefdfa] text-black p-8 rounded border border-slate-300 font-serif shadow-lg flex-grow overflow-y-auto">
+              {latexResult ? <pre className="whitespace-pre-wrap">{latexResult.replace(/\\begin{contest}|\\end{contest}|\\noindent|\\textit|\\textbf|\\en|\\KBM|\\hnmb|\\medskip|\\item|\\$/g, '').replace(/\\\\/g, '\n')}</pre> : <p className="text-slate-400">កំពុងរង់ចាំទិន្នន័យ...</p>}
+            </div>
+          ) : (
+            <textarea readOnly value={latexResult} className="w-full h-[400px] bg-black text-emerald-400 p-4 font-mono text-xs rounded border border-slate-700" />
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
